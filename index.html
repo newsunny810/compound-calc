@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="description" content="以終為始複利計算機 — 設定目標金額，反推每月需要存多少">
+<meta name="theme-color" content="#0f0d0a">
+<title>複利計算機｜以終為始</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span class="logo-zh">複利</span><span class="logo-en">Calc</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-tab="single">單一試算</button>
+      <button class="nav-tab" data-tab="compare">情境比較</button>
+    </div>
+    <button class="export-btn" id="exportBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      截圖存檔
+    </button>
+  </div>
+</nav>
+
+<!-- SINGLE TAB -->
+<div class="tab-panel active" id="tab-single">
+
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Goal-First · 以終為始</p>
+      <h1>複利<em>計算機</em></h1>
+      <p class="hero-desc">先設定目標，再算每月要存多少</p>
+    </div>
+    <div class="hero-bg" aria-hidden="true">
+      <div class="bg-circle c1"></div>
+      <div class="bg-circle c2"></div>
+      <div class="bg-circle c3"></div>
+    </div>
+  </header>
+
+  <main class="container" id="captureArea">
+
+    <!-- ① Goal -->
+    <section class="card">
+      <div class="section-num">01</div>
+      <h2 class="section-title">設定目標金額</h2>
+      <div class="goal-area">
+        <div class="goal-input-row">
+          <span class="currency-sym">$</span>
+          <input class="goal-input" id="goalInput" type="text" inputmode="numeric" value="10,000,000" autocomplete="off" spellcheck="false">
+        </div>
+        <p class="goal-reading" id="goalReading">目標：壹仟萬元整</p>
+        <div class="presets">
+          <button class="preset" data-v="1000000">100萬</button>
+          <button class="preset" data-v="3000000">300萬</button>
+          <button class="preset" data-v="5000000">500萬</button>
+          <button class="preset active" data-v="10000000">1千萬</button>
+          <button class="preset" data-v="20000000">2千萬</button>
+          <button class="preset" data-v="50000000">5千萬</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② Params -->
+    <section class="card">
+      <div class="section-num">02</div>
+      <h2 class="section-title">調整參數</h2>
+
+      <div class="params-grid">
+        <div class="param">
+          <div class="param-header">
+            <span class="param-label">年化報酬率</span>
+            <span class="param-display" id="rateDisp">6.0<small>%</small></span>
+          </div>
+          <input type="range" class="slider" id="rateSlider" min="1" max="20" step="0.5" value="6">
+          <div class="slider-range-labels"><span>1%</span><span>20%</span></div>
+          <div class="quick-btns">
+            <button class="qbtn" data-r="3">定存 3%</button>
+            <button class="qbtn active" data-r="6">穩健 6%</button>
+            <button class="qbtn" data-r="10">積極 10%</button>
+            <button class="qbtn" data-r="15">高風險 15%</button>
+          </div>
+        </div>
+
+        <div class="param">
+          <div class="param-header">
+            <span class="param-label">投資年數</span>
+            <span class="param-display" id="yearsDisp">20<small>年</small></span>
+          </div>
+          <input type="range" class="slider" id="yearsSlider" min="1" max="40" step="1" value="20">
+          <div class="slider-range-labels"><span>1年</span><span>40年</span></div>
+        </div>
+
+        <div class="param">
+          <div class="param-header">
+            <span class="param-label">初始本金</span>
+            <span class="param-display" id="initDisp">0<small>萬</small></span>
+          </div>
+          <input type="range" class="slider" id="initSlider" min="0" max="500" step="5" value="0">
+          <div class="slider-range-labels"><span>0</span><span>500萬</span></div>
+        </div>
+      </div>
+
+      <div class="inflation-block">
+        <label class="switch-label">
+          <div class="switch">
+            <input type="checkbox" id="inflToggle">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </div>
+          <span>通膨調整試算</span>
+        </label>
+        <div class="inflation-sub" id="inflSub">
+          <span class="infl-text">通膨率</span>
+          <input type="range" class="slider slim" id="inflSlider" min="0.5" max="5" step="0.5" value="2">
+          <span class="infl-val" id="inflDisp">2.0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ Result -->
+    <section class="card result-card" id="resultCard">
+      <div class="section-num light">03</div>
+      <h2 class="section-title light">每月需存入</h2>
+
+      <div class="result-big">
+        <span class="result-currency">$</span>
+        <span class="result-number" id="monthlyResult">—</span>
+        <span class="result-unit">元/月</span>
+      </div>
+      <div class="result-daily">每天約 <strong id="dailyResult">—</strong> 元</div>
+      <div class="infl-message" id="inflMessage"></div>
+
+      <div class="breakdown">
+        <div class="breakdown-item">
+          <div class="breakdown-label">總存入本金</div>
+          <div class="breakdown-value" id="bPrincipal">—</div>
+          <div class="breakdown-pct" id="bPrincipalPct"></div>
+        </div>
+        <div class="breakdown-sep"></div>
+        <div class="breakdown-item">
+          <div class="breakdown-label">複利滾出利息</div>
+          <div class="breakdown-value gold" id="bInterest">—</div>
+          <div class="breakdown-pct" id="bInterestPct"></div>
+        </div>
+        <div class="breakdown-sep"></div>
+        <div class="breakdown-item">
+          <div class="breakdown-label">到期總資產</div>
+          <div class="breakdown-value" id="bTotal">—</div>
+          <div class="breakdown-pct">100%</div>
+        </div>
+      </div>
+
+      <div class="stacked-bar-area">
+        <div class="stacked-bar">
+          <div class="sb-fill sb-p" id="sbPrincipal" style="width:50%"></div>
+          <div class="sb-fill sb-i" id="sbInterest" style="width:50%"></div>
+        </div>
+        <div class="sb-legend">
+          <span><i class="dot p"></i>本金 <span id="sbPPct"></span></span>
+          <span><i class="dot i"></i>複利 <span id="sbIPct"></span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ Chart -->
+    <section class="card">
+      <div class="section-num">04</div>
+      <h2 class="section-title">資產成長曲線</h2>
+      <div class="chart-container">
+        <canvas id="growthChart"></canvas>
+      </div>
+    </section>
+
+    <!-- ⑤ Table -->
+    <section class="card">
+      <div class="section-num">05</div>
+      <h2 class="section-title">逐年明細</h2>
+      <div class="table-wrap">
+        <table id="yearTable">
+          <thead>
+            <tr>
+              <th>年份</th>
+              <th>累積本金</th>
+              <th>累積利息</th>
+              <th>期末總值</th>
+              <th>達成</th>
+            </tr>
+          </thead>
+          <tbody id="yearBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- COMPARE TAB -->
+<div class="tab-panel" id="tab-compare">
+  <div class="compare-header">
+    <h2>情境比較</h2>
+    <p>最多同時比較 3 種參數組合</p>
+  </div>
+  <div class="compare-scenarios" id="compareScenarios"></div>
+  <div class="container" id="compareResults" style="display:none">
+    <div class="card">
+      <div class="section-num">比較</div>
+      <h2 class="section-title">結果一覽</h2>
+      <div class="compare-table-wrap" id="compareTableWrap"></div>
+    </div>
+    <div class="card">
+      <div class="section-num">圖表</div>
+      <h2 class="section-title">成長曲線比較</h2>
+      <div class="chart-container">
+        <canvas id="compareChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
